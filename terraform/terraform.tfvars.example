@@ -1,0 +1,5 @@
+project_id             = "my-gcp-project-id"
+region                 = "us-central1"
+images_bucket_name     = "my-project-images-bucket"
+thumbnails_bucket_name = "my-project-thumbnails-bucket"
+cloud_run_image        = "gcr.io/my-gcp-project-id/image-api:latest"
