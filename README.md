@@ -5,39 +5,44 @@ Solución serverless en Google Cloud Platform para subir imágenes vía REST API
 ## Arquitectura
 
 ```mermaid
-    flowchart LR
-          Client([Cliente])
-      
-          subgraph CloudRun["Cloud Run"]
-              API["image-api(Node.js + Express)PORT 8080"]
-          end
-      
-          subgraph Storage["Cloud Storage"]
-              ImagesBucket["images-bucketPublicoVersionadoTTL 90 dias"]
-              ThumbsBucket["thumbnails-bucketPrivado"]
-          end
-      
-          subgraph Events["Eventarc"]
-              Trigger["object.finalize(via Pub/Sub)"]
-          end
-      
-          subgraph CF["Cloud Function v2"]
-              Func["thumbnail-generator(Python 3.12 + PIL)200x200 px"]
-          end
-      
-          Client -- "POST /upload(image/*)" --> API
-          Client -- "GET /images" --> API
-          API -- "storage.upload()" --> ImagesBucket
-          ImagesBucket -- "finalize event" --> Trigger
-          Trigger --> Func
-          Func -- "read original" --> ImagesBucket
-          Func -- "write thumb_*" --> ThumbsBucket
-      
-          style CloudRun fill:#4285F4,color:#fff
-          style Storage fill:#34A853,color:#fff
-          style Events fill:#FBBC04,color:#000
-          style CF fill:#EA4335,color:#fff
-    
+---
+config:
+  layout: elk
+  theme: mc
+  look: classic
+---
+flowchart LR
+  Client([Cliente])
+
+  subgraph CloudRun["Cloud Run"]
+    API["image-api(Node.js + Express)PORT 8080"]
+  end
+
+  subgraph Storage["Cloud Storage"]
+    ImagesBucket["images-bucketPublicoVersionadoTTL 90 dias"]
+    ThumbsBucket["thumbnails-bucketPrivado"]
+  end
+
+  subgraph Events["Eventarc"]
+    Trigger["object.finalize(via Pub/Sub)"]
+  end
+
+  subgraph CF["Cloud Function v2"]
+    Func["thumbnail-generator(Python 3.12 + PIL)200x200 px"]
+  end
+
+  Client -- "POST /upload(image/*)" --> API
+  Client -- "GET /images" --> API
+  API -- "storage.upload()" --> ImagesBucket
+  ImagesBucket -- "finalize event" --> Trigger
+  Trigger --> Func
+  Func -- "read original" --> ImagesBucket
+  Func -- "write thumb_*" --> ThumbsBucket
+
+  style CloudRun fill:#4285F4,color:#fff
+  style Storage fill:#34A853,color:#fff
+  style Events fill:#FBBC04,color:#000
+  style CF fill:#EA4335,color:#fff
 ```
 
 
