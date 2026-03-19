@@ -5,12 +5,10 @@ Solución serverless en Google Cloud Platform para subir imágenes vía REST API
 ## Arquitectura
 
 ```mermaid
-    ---
     config:
       layout: elk
       theme: mc
       look: classic
-    ---
     flowchart LR
           Client([Cliente])
       
